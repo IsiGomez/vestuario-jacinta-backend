@@ -96,6 +96,8 @@ class OrdenServiceTest {
 
         assertEquals(EstadoBoleta.PENDIENTE, r.estado());
         assertEquals(29980, r.total().intValue());
+        assertEquals(25193, r.neto().intValue());
+        assertEquals(4787, r.iva().intValue());
         assertEquals(14990, r.items().get(0).precio().intValue());
         assertEquals(23, p.getStock().intValue());
         assertNull(r.usuarioId());

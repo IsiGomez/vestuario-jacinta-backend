@@ -14,6 +14,8 @@ import java.util.List;
 @Getter @Setter @NoArgsConstructor
 public class Boleta {
 
+    public static final int PORCENTAJE_IVA = 19;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -78,5 +80,15 @@ public class Boleta {
         return detalles.stream()
                 .mapToInt(d -> d.getPrecioUnitario() * d.getCantidad())
                 .sum();
+    }
+
+    public int calcularNeto() {
+        long total = calcularTotal();
+        long divisor = 100L + PORCENTAJE_IVA;
+        return (int) ((total * 100 + divisor / 2) / divisor);
+    }
+
+    public int calcularIva() {
+        return calcularTotal() - calcularNeto();
     }
 }

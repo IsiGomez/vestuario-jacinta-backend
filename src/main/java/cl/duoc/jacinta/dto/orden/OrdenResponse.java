@@ -13,6 +13,8 @@ public record OrdenResponse(
         Cliente cliente,
         Entrega entrega,
         List<Item> items,
+        Integer neto,
+        Integer iva,
         Integer total
 ) {
     public record Cliente(String nombre, String apellidos, String correo) {}

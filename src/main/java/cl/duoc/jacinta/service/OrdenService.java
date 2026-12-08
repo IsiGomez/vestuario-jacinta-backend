@@ -163,6 +163,6 @@ public class OrdenService {
                 new OrdenResponse.Cliente(b.getClienteNombre(), b.getClienteApellidos(), b.getClienteCorreo()),
                 new OrdenResponse.Entrega(b.getEntregaCalle(), limpio(b.getEntregaDepartamento()), b.getEntregaRegion(),
                         b.getEntregaComuna(), limpio(b.getEntregaIndicaciones())),
-                items, b.calcularTotal());
+                items, b.calcularNeto(), b.calcularIva(), b.calcularTotal());
     }
 }

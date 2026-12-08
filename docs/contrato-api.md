@@ -62,8 +62,8 @@ El cliente NO envía precio, usuario ni estado. Los decide el servidor.
 - `color` es la clave del color (`azul`), la misma que devuelve `/productos`. `talla` y `color` son obligatorios y deben existir en el producto (si no, 400).
 - `region` y `comuna` pueden ir vacías (retiro en tienda); `calle` es obligatoria.
 - `usuarioId` sale del token si viene; si no, la orden queda sin usuario (compra como invitado). Un `usuarioId` en el cuerpo se ignora.
-- Respuesta (OrdenResponse): `id, numero, fecha, usuarioId, estado, cliente, entrega, items[{productoId, nombre, precio, cantidad, talla, color}], total`.
-- `numero` = fecha (aaaammdd) + id con 2 dígitos mínimo. `total` lo calcula el servidor.
+- Respuesta (OrdenResponse): `id, numero, fecha, usuarioId, estado, cliente, entrega, items[{productoId, nombre, precio, cantidad, talla, color}], neto, iva, total`.
+- `numero` = fecha (aaaammdd) + id con 2 dígitos mínimo. `total` lo calcula el servidor. Los precios incluyen IVA (19 %): `neto` e `iva` desglosan el total (`neto + iva = total`).
 - Queda `PENDIENTE` con el stock reservado. El precio sale de la BD.
 - Errores: 400 validación o talla/color inexistente, 404 producto inexistente o inactivo, 409 stock insuficiente (mensaje listo para mostrar al cliente).
 
