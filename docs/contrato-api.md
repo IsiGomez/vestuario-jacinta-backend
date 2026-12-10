@@ -9,9 +9,9 @@ Roles en mayúscula: `ADMINISTRADOR`, `VENDEDOR`, `CLIENTE`.
 | :--- | :--- | :--- |
 | GET | `/productos` | Público (solo activos). Con token ADMIN/VENDEDOR devuelve también los inactivos |
 | GET | `/productos/{id}` | Público (solo activos). Staff también ve inactivos |
-| GET | `/productos/criticos` | ADMIN, VENDEDOR (stock <= stockCritico) |
-| POST | `/productos` | ADMIN, VENDEDOR → 201 |
-| PUT | `/productos/{id}` | ADMIN, VENDEDOR |
+| GET | `/productos/criticos` | ADMIN (stock <= stockCritico) |
+| POST | `/productos` | ADMIN → 201 |
+| PUT | `/productos/{id}` | ADMIN |
 | DELETE | `/productos/{id}` | ADMIN → 204. 409 si tiene ventas |
 
 ProductoRequest / ProductoResponse (la respuesta suma `id`):
@@ -45,7 +45,7 @@ ProductoRequest / ProductoResponse (la respuesta suma `id`):
 | GET | `/ordenes` | ADMIN, VENDEDOR |
 | GET | `/ordenes/{id}` | ADMIN, VENDEDOR; CLIENTE solo si es suya (si no, 404) |
 | GET | `/ordenes/usuario/{usuarioId}` | ADMIN, VENDEDOR o el propio usuario (si no, 403) |
-| PATCH | `/ordenes/{id}/estado` | ADMIN, VENDEDOR |
+| PATCH | `/ordenes/{id}/estado` | ADMIN |
 
 ### POST /ordenes
 

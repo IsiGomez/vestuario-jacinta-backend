@@ -47,7 +47,7 @@ public class OrdenController {
 
     @SecurityRequirement(name = "bearerAuth")
     @PatchMapping("/{id}/estado")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR','VENDEDOR')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public OrdenResponse cambiarEstado(@PathVariable Long id, @Valid @RequestBody EstadoOrdenRequest d) {
         return ordenes.cambiarEstado(id, d.estado());
     }

@@ -207,7 +207,7 @@ las tablas y los DTOs definen lo que recibe y devuelve la API.
 - Rechazo de eliminación de categorías con productos asociados.
 - Contraseñas almacenadas con BCrypt y omitidas en las respuestas.
 - **Productos:** consulta pública de los productos activos; administrador y vendedor ven también
-  los inactivos, crean y editan; solo el administrador elimina (409 si el producto ya tiene ventas).
+  los inactivos; solo el administrador crea, edita y elimina (409 si el producto ya tiene ventas).
   No se permiten dos productos con el mismo par `genero + tipo`.
 - **Stock crítico:** `/api/productos/criticos` lista los productos con `stock <= stockCritico`.
 - **Órdenes (boletas):** el cliente envía solo producto, cantidad, talla y color. El servidor toma
@@ -233,14 +233,14 @@ El detalle de cuerpos, validaciones y errores está en [`docs/contrato-api.md`](
 | GET | `/api/categorias` y `/api/categorias/{id}` | Público |
 | POST / PUT / DELETE | `/api/categorias` y `/api/categorias/{id}` | Administrador |
 | GET | `/api/productos` y `/api/productos/{id}` | Público (solo activos; staff ve también inactivos) |
-| GET | `/api/productos/criticos` | Administrador, vendedor |
-| POST / PUT | `/api/productos` y `/api/productos/{id}` | Administrador, vendedor |
+| GET | `/api/productos/criticos` | Administrador |
+| POST / PUT | `/api/productos` y `/api/productos/{id}` | Administrador |
 | DELETE | `/api/productos/{id}` | Administrador |
 | POST | `/api/ordenes` | Público (el token es opcional) |
 | GET | `/api/ordenes` | Administrador, vendedor |
 | GET | `/api/ordenes/{id}` | Staff; el cliente solo si la orden es suya |
 | GET | `/api/ordenes/usuario/{usuarioId}` | Staff o el propio usuario |
-| PATCH | `/api/ordenes/{id}/estado` | Administrador, vendedor |
+| PATCH | `/api/ordenes/{id}/estado` | Administrador |
 
 Swagger UI está en `/swagger-ui.html` y la especificación OpenAPI en `/v3/api-docs`.
 En Swagger, realiza el login y copia `accessToken` en **Authorize**. Acceso JWT de

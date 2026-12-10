@@ -243,6 +243,34 @@ class SeguridadIntegradaTest {
     }
 
     @Test
+    void vendedorSoloConsultaProductosYOrdenes() throws Exception {
+        String ta = jwt.acceso(admin), tv = jwt.acceso(vendedor);
+        Map<String, Object> producto = new HashMap<>();
+        producto.put("nombre", "Camisa de prueba");
+        producto.put("genero", "hombre");
+        producto.put("tipo", "cam_corta");
+        producto.put("categoriaId", 1);
+        producto.put("precio", 14990);
+        producto.put("stock", 10);
+        producto.put("stockCritico", 5);
+        producto.put("descripcion", "Camisa de prueba");
+        producto.put("tallas", List.of("S"));
+        producto.put("colores", List.of("azul"));
+        producto.put("activo", true);
+
+        assertEquals(200, req("GET", "/api/productos", null, tv).status());
+        assertEquals(200, req("GET", "/api/ordenes", null, tv).status());
+
+        assertEquals(403, req("POST", "/api/productos", producto, tv).status());
+        assertEquals(403, req("PUT", "/api/productos/1", producto, tv).status());
+        assertEquals(403, req("DELETE", "/api/productos/1", null, tv).status());
+        assertEquals(403, req("PATCH", "/api/ordenes/1/estado", Map.of("estado", "PAGADA"), tv).status());
+
+        assertEquals(403, req("GET", "/api/productos/criticos", null, tv).status());
+        assertEquals(200, req("GET", "/api/productos/criticos", null, ta).status());
+    }
+
+    @Test
     void rechazaTokensVencidosAlteradosYFirmasAjenas() throws Exception {
         var key = io.jsonwebtoken.security.Keys.hmacShaKeyFor(
             io.jsonwebtoken.io.Decoders.BASE64.decode("MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI="));

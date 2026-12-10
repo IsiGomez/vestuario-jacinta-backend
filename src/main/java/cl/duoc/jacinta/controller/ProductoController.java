@@ -31,7 +31,7 @@ public class ProductoController {
 
     @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/criticos")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR','VENDEDOR')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<ProductoResponse> criticos() {
         return productos.criticos();
     }
@@ -43,14 +43,14 @@ public class ProductoController {
 
     @SecurityRequirement(name = "bearerAuth")
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR','VENDEDOR')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody ProductoRequest d) {
         return ResponseEntity.status(201).body(productos.guardar(null, d));
     }
 
     @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR','VENDEDOR')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ProductoResponse editar(@PathVariable Long id, @Valid @RequestBody ProductoRequest d) {
         return productos.guardar(id, d);
     }
