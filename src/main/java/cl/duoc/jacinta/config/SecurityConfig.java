@@ -46,16 +46,16 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth
                 -> auth.dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login", "/api/auth/refresh")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/auth/registro", "/api/v1/auth/login", "/api/v1/auth/refresh")
                     .permitAll()
                     .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/productos/criticos")
+                    .requestMatchers(HttpMethod.GET, "/api/v1/productos/criticos")
                     .hasRole("ADMINISTRADOR")
-                    .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/categorias/{id}", "/api/productos",
-                        "/api/productos/{id}")
+                    .requestMatchers(HttpMethod.GET, "/api/v1/categorias", "/api/v1/categorias/{id}", "/api/v1/productos",
+                        "/api/v1/productos/{id}")
                     .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/ordenes")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/ordenes")
                     .permitAll()
                     .anyRequest()
                     .authenticated())

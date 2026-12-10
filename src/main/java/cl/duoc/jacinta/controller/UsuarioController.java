@@ -12,7 +12,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/v1/usuarios")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "bearerAuth")
 public class UsuarioController {

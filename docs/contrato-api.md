@@ -1,6 +1,6 @@
 # Contrato de API · Productos y órdenes
 
-Base: `http://localhost:8080/api`. Errores: `{ status, error, mensaje, detalles? }`.
+Base: `http://localhost:8080/api/v1`. Errores: `{ status, error, mensaje, detalles? }`.
 Roles en mayúscula: `ADMINISTRADOR`, `VENDEDOR`, `CLIENTE`.
 
 ## Productos

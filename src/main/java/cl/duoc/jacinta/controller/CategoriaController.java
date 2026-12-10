@@ -10,7 +10,7 @@ import org.springframework.http.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/categorias")
+@RequestMapping("/api/v1/categorias")
 @RequiredArgsConstructor
 public class CategoriaController {
     private final CategoriaService categorias;

@@ -141,31 +141,31 @@ class SeguridadIntegradaTest {
     @Test
     void loginConCuentaOriginalRefreshYMe() throws Exception {
         assertTrue(encoder.matches("1234", admin.getContrasena()));
-        var login = req("POST", "/api/auth/login", Map.of("correo", "ADMIN@duoc.cl", "contrasena", "1234"), null);
+        var login = req("POST", "/api/v1/auth/login", Map.of("correo", "ADMIN@duoc.cl", "contrasena", "1234"), null);
         assertEquals(200, login.status());
         assertEquals(7200, ((Number) login.body().get("expiresIn")).intValue());
         String access = (String) login.body().get("accessToken"), refresh = (String) login.body().get("refreshToken");
-        var me = req("GET", "/api/auth/me", null, access);
+        var me = req("GET", "/api/v1/auth/me", null, access);
         assertEquals(200, me.status());
         assertEquals("ADMINISTRADOR", me.body().get("tipoUsuario"));
         assertFalse(me.body().containsKey("contrasena"));
-        assertEquals(200, req("POST", "/api/auth/refresh", Map.of("refreshToken", refresh), null).status());
-        assertEquals(401, req("POST", "/api/auth/refresh", Map.of("refreshToken", access), null).status());
-        assertEquals(401, req("GET", "/api/auth/me", null, refresh).status());
+        assertEquals(200, req("POST", "/api/v1/auth/refresh", Map.of("refreshToken", refresh), null).status());
+        assertEquals(401, req("POST", "/api/v1/auth/refresh", Map.of("refreshToken", access), null).status());
+        assertEquals(401, req("GET", "/api/v1/auth/me", null, refresh).status());
         assertEquals(401,
-            req("POST", "/api/auth/login", Map.of("correo", admin.getCorreo(), "contrasena", "mal"), null).status());
+            req("POST", "/api/v1/auth/login", Map.of("correo", admin.getCorreo(), "contrasena", "mal"), null).status());
     }
 
     @Test
     void registroClienteValidaYHasheaSinModificarCuentasOriginales() throws Exception {
-        var registro = req("POST", "/api/auth/registro", datos(), null);
+        var registro = req("POST", "/api/v1/auth/registro", datos(), null);
         assertEquals(201, registro.status());
         assertEquals("CLIENTE", registro.body().get("tipoUsuario"));
         assertFalse(registro.body().containsKey("contrasena"));
         var nuevo = usuarios.findByCorreo("nuevo@duoc.cl").orElseThrow();
         assertTrue(encoder.matches("OtraClave123", nuevo.getContrasena()));
         assertEquals("123456785", nuevo.getRun());
-        assertEquals(409, req("POST", "/api/auth/registro", datos(), null).status());
+        assertEquals(409, req("POST", "/api/v1/auth/registro", datos(), null).status());
         assertTrue(encoder.matches("1234", admin.getContrasena()));
         assertEquals(4, datosUsuarios.size());
     }
@@ -178,68 +178,68 @@ class SeguridadIntegradaTest {
                 .entrySet()) {
             var d = datos();
             d.put(cambio.getKey(), cambio.getValue());
-            assertEquals(400, req("POST", "/api/auth/registro", d, null).status());
+            assertEquals(400, req("POST", "/api/v1/auth/registro", d, null).status());
         }
-        assertEquals(400, req("POST", "/api/auth/registro", Map.of(), null).status());
+        assertEquals(400, req("POST", "/api/v1/auth/registro", Map.of(), null).status());
         assertEquals(3, datosUsuarios.size());
     }
 
     @Test
     void usuariosSoloAdminYPerfilSinEscalada() throws Exception {
         String ta = jwt.acceso(admin), tv = jwt.acceso(vendedor), tc = jwt.acceso(cliente);
-        assertEquals(401, req("GET", "/api/usuarios", null, null).status());
-        assertEquals(403, req("GET", "/api/usuarios", null, tv).status());
-        assertEquals(403, req("POST", "/api/usuarios", datos(), tc).status());
-        var creado = req("POST", "/api/usuarios", datos(), ta);
+        assertEquals(401, req("GET", "/api/v1/usuarios", null, null).status());
+        assertEquals(403, req("GET", "/api/v1/usuarios", null, tv).status());
+        assertEquals(403, req("POST", "/api/v1/usuarios", datos(), tc).status());
+        var creado = req("POST", "/api/v1/usuarios", datos(), ta);
         assertEquals(201, creado.status());
         Long id = ((Number) creado.body().get("id")).longValue();
         String hash = datosUsuarios.get(id).getContrasena();
         var d = datos();
         d.put("nombre", "Editado");
         d.put("contrasena", "");
-        assertEquals(200, req("PUT", "/api/usuarios/" + id, d, ta).status());
+        assertEquals(200, req("PUT", "/api/v1/usuarios/" + id, d, ta).status());
         assertEquals(hash, datosUsuarios.get(id).getContrasena());
         d.put("contrasena", "CambioClave123");
-        assertEquals(200, req("PUT", "/api/usuarios/" + id, d, ta).status());
+        assertEquals(200, req("PUT", "/api/v1/usuarios/" + id, d, ta).status());
         assertTrue(encoder.matches("CambioClave123", datosUsuarios.get(id).getContrasena()));
         d.put("correo", cliente.getCorreo());
         d.put("run", "17033044-7");
         d.put("tipoUsuario", "ADMINISTRADOR");
-        assertEquals(200, req("PUT", "/api/usuarios/perfil", d, tc).status());
+        assertEquals(200, req("PUT", "/api/v1/usuarios/perfil", d, tc).status());
         assertEquals(TipoUsuario.CLIENTE, cliente.getTipoUsuario());
-        assertEquals(409, req("DELETE", "/api/usuarios/" + admin.getId(), null, ta).status());
-        assertEquals(204, req("DELETE", "/api/usuarios/" + id, null, ta).status());
+        assertEquals(409, req("DELETE", "/api/v1/usuarios/" + admin.getId(), null, ta).status());
+        assertEquals(204, req("DELETE", "/api/v1/usuarios/" + id, null, ta).status());
         assertFalse(datosUsuarios.get(id).isActivo());
-        assertEquals(404, req("GET", "/api/usuarios/" + id, null, ta).status());
+        assertEquals(404, req("GET", "/api/v1/usuarios/" + id, null, ta).status());
     }
 
     @Test
     void usuariosInactivosYRolActualSeCompruebanConCadaToken() throws Exception {
         String access = jwt.acceso(vendedor), refresh = jwt.refresh(vendedor);
-        assertEquals(403, req("GET", "/api/usuarios", null, access).status());
+        assertEquals(403, req("GET", "/api/v1/usuarios", null, access).status());
         vendedor.setTipoUsuario(TipoUsuario.ADMINISTRADOR);
-        assertEquals(200, req("GET", "/api/usuarios", null, access).status());
+        assertEquals(200, req("GET", "/api/v1/usuarios", null, access).status());
         vendedor.setActivo(false);
-        assertEquals(401, req("GET", "/api/auth/me", null, access).status());
-        assertEquals(401, req("POST", "/api/auth/refresh", Map.of("refreshToken", refresh), null).status());
+        assertEquals(401, req("GET", "/api/v1/auth/me", null, access).status());
+        assertEquals(401, req("POST", "/api/v1/auth/refresh", Map.of("refreshToken", refresh), null).status());
     }
 
     @Test
     void categoriasPublicasVendedorSoloLeeYProductosImpidenEliminar() throws Exception {
         String ta = jwt.acceso(admin), tv = jwt.acceso(vendedor);
-        assertEquals(200, req("GET", "/api/categorias", null, null).status());
-        assertEquals(403, req("POST", "/api/categorias", Map.of("nombre", "Camisas"), tv).status());
-        var creado = req("POST", "/api/categorias", Map.of("nombre", "Camisas"), ta);
+        assertEquals(200, req("GET", "/api/v1/categorias", null, null).status());
+        assertEquals(403, req("POST", "/api/v1/categorias", Map.of("nombre", "Camisas"), tv).status());
+        var creado = req("POST", "/api/v1/categorias", Map.of("nombre", "Camisas"), ta);
         assertEquals(201, creado.status());
         Long id = ((Number) creado.body().get("id")).longValue();
-        assertEquals(200, req("GET", "/api/categorias/" + id, null, tv).status());
-        assertEquals(409, req("POST", "/api/categorias", Map.of("nombre", "CAMISAS"), ta).status());
+        assertEquals(200, req("GET", "/api/v1/categorias/" + id, null, tv).status());
+        assertEquals(409, req("POST", "/api/v1/categorias", Map.of("nombre", "CAMISAS"), ta).status());
         productosPorCategoria.put(id, 1L);
-        assertEquals(409, req("DELETE", "/api/categorias/" + id, null, ta).status());
-        assertEquals(403, req("DELETE", "/api/categorias/" + id, null, tv).status());
+        assertEquals(409, req("DELETE", "/api/v1/categorias/" + id, null, ta).status());
+        assertEquals(403, req("DELETE", "/api/v1/categorias/" + id, null, tv).status());
         productosPorCategoria.clear();
-        assertEquals(200, req("PUT", "/api/categorias/" + id, Map.of("nombre", "Poleras"), ta).status());
-        assertEquals(204, req("DELETE", "/api/categorias/" + id, null, ta).status());
+        assertEquals(200, req("PUT", "/api/v1/categorias/" + id, Map.of("nombre", "Poleras"), ta).status());
+        assertEquals(204, req("DELETE", "/api/v1/categorias/" + id, null, ta).status());
     }
 
     @Test
@@ -258,16 +258,16 @@ class SeguridadIntegradaTest {
         producto.put("colores", List.of("azul"));
         producto.put("activo", true);
 
-        assertEquals(200, req("GET", "/api/productos", null, tv).status());
-        assertEquals(200, req("GET", "/api/ordenes", null, tv).status());
+        assertEquals(200, req("GET", "/api/v1/productos", null, tv).status());
+        assertEquals(200, req("GET", "/api/v1/ordenes", null, tv).status());
 
-        assertEquals(403, req("POST", "/api/productos", producto, tv).status());
-        assertEquals(403, req("PUT", "/api/productos/1", producto, tv).status());
-        assertEquals(403, req("DELETE", "/api/productos/1", null, tv).status());
-        assertEquals(403, req("PATCH", "/api/ordenes/1/estado", Map.of("estado", "PAGADA"), tv).status());
+        assertEquals(403, req("POST", "/api/v1/productos", producto, tv).status());
+        assertEquals(403, req("PUT", "/api/v1/productos/1", producto, tv).status());
+        assertEquals(403, req("DELETE", "/api/v1/productos/1", null, tv).status());
+        assertEquals(403, req("PATCH", "/api/v1/ordenes/1/estado", Map.of("estado", "PAGADA"), tv).status());
 
-        assertEquals(403, req("GET", "/api/productos/criticos", null, tv).status());
-        assertEquals(200, req("GET", "/api/productos/criticos", null, ta).status());
+        assertEquals(403, req("GET", "/api/v1/productos/criticos", null, tv).status());
+        assertEquals(200, req("GET", "/api/v1/productos/criticos", null, ta).status());
     }
 
     @Test
@@ -282,7 +282,7 @@ class SeguridadIntegradaTest {
                              .expiration(new Date(1))
                              .signWith(key)
                              .compact();
-        assertEquals(401, req("GET", "/api/auth/me", null, vencido).status());
+        assertEquals(401, req("GET", "/api/v1/auth/me", null, vencido).status());
         String falso = Jwts.builder()
                            .issuer("jacinta")
                            .subject(cliente.getId().toString())
@@ -291,13 +291,13 @@ class SeguridadIntegradaTest {
                            .expiration(new Date(System.currentTimeMillis() + 60000))
                            .signWith(Jwts.SIG.HS256.key().build())
                            .compact();
-        assertEquals(401, req("GET", "/api/auth/me", null, falso).status());
-        assertEquals(401, req("GET", "/api/auth/me", null, "falso").status());
+        assertEquals(401, req("GET", "/api/v1/auth/me", null, falso).status());
+        assertEquals(401, req("GET", "/api/v1/auth/me", null, "falso").status());
     }
 
     @Test
     void corsYSwaggerConservanConfiguracionOriginal() throws Exception {
-        var preflight = mvc.perform(options("/api/auth/registro")
+        var preflight = mvc.perform(options("/api/v1/auth/registro")
                                         .header("Origin", "http://localhost:5173")
                                         .header("Access-Control-Request-Method", "POST")
                                         .header("Access-Control-Request-Headers", "content-type"))
@@ -305,7 +305,7 @@ class SeguridadIntegradaTest {
                             .getResponse();
         assertEquals(200, preflight.getStatus());
         assertEquals("http://localhost:5173", preflight.getHeader("Access-Control-Allow-Origin"));
-        var noPermitido = mvc.perform(options("/api/auth/registro")
+        var noPermitido = mvc.perform(options("/api/v1/auth/registro")
                                           .header("Origin", "https://otro.example")
                                           .header("Access-Control-Request-Method", "POST"))
                               .andReturn()
@@ -320,22 +320,22 @@ class SeguridadIntegradaTest {
         var d = datos();
         d.put("nombre", "a".repeat(50));
         d.put("contrasena", "界".repeat(24));
-        var creado = req("POST", "/api/auth/registro", d, null);
+        var creado = req("POST", "/api/v1/auth/registro", d, null);
         assertEquals(201, creado.status());
         var nuevo = usuarios.findByCorreo("nuevo@duoc.cl").orElseThrow();
         assertTrue(encoder.matches("界".repeat(24), nuevo.getContrasena()));
-        assertEquals(200, req("POST", "/api/auth/login",
+        assertEquals(200, req("POST", "/api/v1/auth/login",
             Map.of("correo", "nuevo@duoc.cl", "contrasena", "界".repeat(24)), null).status());
 
         d.put("contrasena", "界".repeat(25));
-        var claveLarga = req("POST", "/api/auth/registro", d, null);
+        var claveLarga = req("POST", "/api/v1/auth/registro", d, null);
         assertEquals(400, claveLarga.status());
         assertTrue(claveLarga.body().get("detalles").toString().contains("24 caracteres"));
         assertFalse(claveLarga.body().toString().contains("bytes"));
 
         d.put("contrasena", "ClaveValida123");
         d.put("nombre", "a".repeat(51));
-        var nombreLargo = req("POST", "/api/auth/registro", d, null);
+        var nombreLargo = req("POST", "/api/v1/auth/registro", d, null);
         assertEquals(400, nombreLargo.status());
         assertTrue(nombreLargo.body().get("detalles").toString().contains("50 caracteres"));
     }

@@ -16,7 +16,7 @@ Backend de la tienda **Vestuarios Jacinta**, desarrollado para la asignatura
 
 - [Repositorio del frontend](https://github.com/IsiGomez/vestuario-jacinta-react)
 - [Frontend en GitHub Pages](https://isigomez.github.io/vestuario-jacinta-react/)
-- [API desplegada (ejemplo: productos)](https://jacinta-backend-ceb8edg8efb5fcgg.westus-01.azurewebsites.net/api/productos)
+- [API desplegada (ejemplo: productos)](https://jacinta-backend-ceb8edg8efb5fcgg.westus-01.azurewebsites.net/api/v1/productos)
 - [Swagger desplegada](https://jacinta-backend-ceb8edg8efb5fcgg.westus-01.azurewebsites.net/swagger-ui/index.html)
 - [Contrato de API de productos y órdenes](docs/contrato-api.md)
 
@@ -100,14 +100,14 @@ Usa las mismas credenciales y la base `jacinta_db`. Sin este perfil se mantiene 
 En **IntelliJ**, selecciona JDK 25 y agrega `JWT_SECRET` a las variables de entorno
 de la configuración de ejecución. Después ejecuta `JacintaApplication`.
 
-La API queda disponible en **http://localhost:8080/api**.
+La API queda disponible en **http://localhost:8080/api/v1**.
 
 ### 4. Conectar el frontend
 
 En el `.env` del frontend:
 
 ```env
-VITE_API_URL=http://localhost:8080/api
+VITE_API_URL=http://localhost:8080/api/v1
 ```
 
 Ejecuta el frontend en `http://localhost:5173`. El origen permitido se configura en
@@ -209,7 +209,7 @@ las tablas y los DTOs definen lo que recibe y devuelve la API.
 - **Productos:** consulta pública de los productos activos; administrador y vendedor ven también
   los inactivos; solo el administrador crea, edita y elimina (409 si el producto ya tiene ventas).
   No se permiten dos productos con el mismo par `genero + tipo`.
-- **Stock crítico:** `/api/productos/criticos` lista los productos con `stock <= stockCritico`.
+- **Stock crítico:** `/api/v1/productos/criticos` lista los productos con `stock <= stockCritico`.
 - **Órdenes (boletas):** el cliente envía solo producto, cantidad, talla y color. El servidor toma
   el precio de la base de datos, calcula el total, valida talla, color y stock (409 si no alcanza)
   y reserva el stock. Se puede comprar como invitado o con sesión.
@@ -223,24 +223,24 @@ El detalle de cuerpos, validaciones y errores está en [`docs/contrato-api.md`](
 
 | Método | Ruta | Acceso |
 | :--- | :--- | :--- |
-| POST | `/api/auth/registro` | Público; crea clientes |
-| POST | `/api/auth/login` | Público |
-| POST | `/api/auth/refresh` | Refresh token válido |
-| GET | `/api/auth/me` | Usuario autenticado |
-| GET / POST | `/api/usuarios` | Administrador |
-| GET / PUT / DELETE | `/api/usuarios/{id}` | Administrador |
-| PUT | `/api/usuarios/perfil` | Usuario autenticado; solo su perfil |
-| GET | `/api/categorias` y `/api/categorias/{id}` | Público |
-| POST / PUT / DELETE | `/api/categorias` y `/api/categorias/{id}` | Administrador |
-| GET | `/api/productos` y `/api/productos/{id}` | Público (solo activos; staff ve también inactivos) |
-| GET | `/api/productos/criticos` | Administrador |
-| POST / PUT | `/api/productos` y `/api/productos/{id}` | Administrador |
-| DELETE | `/api/productos/{id}` | Administrador |
-| POST | `/api/ordenes` | Público (el token es opcional) |
-| GET | `/api/ordenes` | Administrador, vendedor |
-| GET | `/api/ordenes/{id}` | Staff; el cliente solo si la orden es suya |
-| GET | `/api/ordenes/usuario/{usuarioId}` | Staff o el propio usuario |
-| PATCH | `/api/ordenes/{id}/estado` | Administrador |
+| POST | `/api/v1/auth/registro` | Público; crea clientes |
+| POST | `/api/v1/auth/login` | Público |
+| POST | `/api/v1/auth/refresh` | Refresh token válido |
+| GET | `/api/v1/auth/me` | Usuario autenticado |
+| GET / POST | `/api/v1/usuarios` | Administrador |
+| GET / PUT / DELETE | `/api/v1/usuarios/{id}` | Administrador |
+| PUT | `/api/v1/usuarios/perfil` | Usuario autenticado; solo su perfil |
+| GET | `/api/v1/categorias` y `/api/v1/categorias/{id}` | Público |
+| POST / PUT / DELETE | `/api/v1/categorias` y `/api/v1/categorias/{id}` | Administrador |
+| GET | `/api/v1/productos` y `/api/v1/productos/{id}` | Público (solo activos; staff ve también inactivos) |
+| GET | `/api/v1/productos/criticos` | Administrador |
+| POST / PUT | `/api/v1/productos` y `/api/v1/productos/{id}` | Administrador |
+| DELETE | `/api/v1/productos/{id}` | Administrador |
+| POST | `/api/v1/ordenes` | Público (el token es opcional) |
+| GET | `/api/v1/ordenes` | Administrador, vendedor |
+| GET | `/api/v1/ordenes/{id}` | Staff; el cliente solo si la orden es suya |
+| GET | `/api/v1/ordenes/usuario/{usuarioId}` | Staff o el propio usuario |
+| PATCH | `/api/v1/ordenes/{id}/estado` | Administrador |
 
 Swagger UI está en `/swagger-ui.html` y la especificación OpenAPI en `/v3/api-docs`.
 En Swagger, realiza el login y copia `accessToken` en **Authorize**. Acceso JWT de
